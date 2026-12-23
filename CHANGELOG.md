@@ -7,6 +7,8 @@
 - [Fixed] Hits and Misses were never recorded, for the GM and for players.
 - [Fixed] Fate rolls were counted as Duality rolls.
 - [Fixed] Fear changed while recording was paused was counted after resuming.
+- [Fixed] Tag Team Rolls and Group Rolls now count the roll of each participant instead of missing them.
+- [Fixed] The combined result of a Group Roll was counted as a roll of whoever finished it.
 
 # 0.2.2
 

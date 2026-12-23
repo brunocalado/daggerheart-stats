@@ -104,10 +104,27 @@ function recordDualityRoll(system) {
 export function recordMessage(message) {
     if (!message.isAuthor || isPaused()) return;
     if (message.whisper.length && !game.settings.get(MODULE_ID, 'allowhiddenrolls')) return;
-    if (message.title === "Tag Team Roll") return;
+    // The combined result of a Tag Team Roll or Group Roll: its rolls were already counted one by one.
+    if (message.type === 'dualityRoll' && message.flags.core?.RollTable) return;
 
     if (game.user.isGM && message.type === 'adversaryRoll') recordAdversaryRoll(message.system);
     else if (!game.user.isGM && message.type === 'dualityRoll') recordDualityRoll(message.system);
+}
+
+/**
+ * Records a Duality roll that never becomes a chat message of its own. The system rolls the members of a
+ * Tag Team Roll and of a Group Roll this way, and only posts the combined result.
+ * Hits, Misses, Successes and Failures are left out: the combined roll settles those, once for everybody.
+ *
+ * @param {object} config - The roll config the system passes to its postRoll hooks.
+ */
+export function recordUnpostedRoll(config) {
+    if (!config.skips?.createMessage || !config.evaluated) return;
+    if (game.user.isGM || isPaused()) return;
+
+    const { duality, isCritical, total } = config.evaluated;
+    const type = rollType(config.actionType);
+    editToday(stats => stats.registerDualityRoll({ duality, isCritical, total }, type));
 }
 
 /** Remembers the current Fear, so that the next change can be read as a gain or a spend. */

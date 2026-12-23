@@ -1,6 +1,6 @@
 import { MODULE_ID, FLAG_SCOPE, FLAG_KEY, DEFAULT_TAGS, DEFAULT_TAG_ICONS, logDebug } from './constants.js';
 import { emptyHistory } from './data.js';
-import { recordFearChange, recordMessage, trackFear } from './recorder.js';
+import { recordFearChange, recordMessage, recordUnpostedRoll, trackFear } from './recorder.js';
 import { ChartWindow } from './windows/chart.js';
 import { manageDiceData } from './windows/manage.js';
 
@@ -160,3 +160,6 @@ Hooks.on("renderDaggerheartMenu", (app, element, data) => {
 });
 
 Hooks.on('createChatMessage', (message) => { recordMessage(message); });
+
+// The braces matter: the system cancels the roll when a listener returns false.
+Hooks.on('daggerheart.postRollDuality', (config) => { recordUnpostedRoll(config); });
