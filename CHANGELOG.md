@@ -1,4 +1,4 @@
-# Unreleased
+# 0.3.0
 
 - [Breaking][Removed] Support for Daggerheart versions older than 2.14.1.
 - [Changed] Releases are now published as GitHub releases (`module.zip` + `module.json`) and registered on foundryvtt.com automatically; the manifest URL moved from the `main` branch to the latest GitHub release

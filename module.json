@@ -2,7 +2,7 @@
   "id": "daggerheart-stats",
   "title": "Daggerheart: Stats",
   "description": "Shows Statistics for Daggerheart dice rolls.",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14.364",
     "verified": "14.371",
