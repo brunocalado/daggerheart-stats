@@ -1,5 +1,5 @@
 import { MODULE_ID, FLAG_SCOPE, FLAG_KEY, DEFAULT_TAGS, DEFAULT_TAG_ICONS, AVAILABLE_ICONS, HandlebarsApplicationMixin, ApplicationV2 } from '../constants.js';
-import { UserDices, getUsersOptions } from '../data.js';
+import { getUsersOptions, emptyHistory, historyReplacement, isHistory } from '../data.js';
 
 //////////////////////////////////////    MANAGE DATA CLASS    //////////////////////////////////////
 
@@ -195,11 +195,7 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
         const userName = target.dataset.user || this.element.querySelector('#select-usertomanage')?.value;
         const user = game.users.getName(userName);
         if (user) {
-            let currentDate = new Date();
-            let dateString = currentDate.toLocaleDateString('en-GB');
-            let d12sbydate = { [dateString]: { ...new UserDices(user.name) } };
-            await user.unsetFlag(FLAG_SCOPE, FLAG_KEY);
-            await user.setFlag(FLAG_SCOPE, FLAG_KEY, d12sbydate);
+            await user.update(historyReplacement(user, emptyHistory(user)));
             ui.notifications.info(`Data deleted for ${user.name}`);
         }
     }
@@ -215,8 +211,10 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
             if (file) {
                 try {
                     const text = await foundry.utils.readTextFromFile(file);
-                    const jsonData = JSON.parse(text);
-                    await user.setFlag(FLAG_SCOPE, FLAG_KEY, jsonData);
+                    const history = JSON.parse(text);
+                    // The import erases the current history, so a wrong file must stop here.
+                    if (!isHistory(history)) throw new Error("Not a Daggerheart: Stats export.");
+                    await user.update(historyReplacement(user, history));
                     ui.notifications.info(`Data imported for ${user.name}`);
                 } catch (err) {
                     ui.notifications.error("Invalid JSON file or error reading file.");
@@ -227,7 +225,13 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
         input.click();
     }
 
-    static async _onDeleteDate(event, target) { const date = target.dataset.date; const userName = target.dataset.user; const user = game.users.getName(userName); let flagData = foundry.utils.deepClone(user.getFlag(FLAG_SCOPE, FLAG_KEY)) || {}; delete flagData[date]; if (Object.keys(flagData).length === 0) { const dateString = new Date().toLocaleDateString('en-GB'); flagData = { [dateString]: { ...new UserDices(user.name) } }; } await user.unsetFlag(FLAG_SCOPE, FLAG_KEY); await user.setFlag(FLAG_SCOPE, FLAG_KEY, flagData); if(target && target.remove) target.remove(); }
+    static async _onDeleteDate(event, target) {
+        const user = game.users.getName(target.dataset.user);
+        const history = foundry.utils.deepClone(user.getFlag(FLAG_SCOPE, FLAG_KEY)) ?? {};
+        delete history[target.dataset.date];
+        await user.update(historyReplacement(user, foundry.utils.isEmpty(history) ? emptyHistory(user) : history));
+        target.remove();
+    }
 
     static async _onSaveTags(event, target) {
         const container = this.element.querySelector('.tags-container');
@@ -288,18 +292,8 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
         });
 
         if (confirm) {
-            const currentDate = new Date();
-            const dateString = currentDate.toLocaleDateString('en-GB');
-
-            // Batch-reset all user flags in a single updateDocuments call.
-            // Setting the full flag path replaces the stored value without needing a prior unsetFlag,
-            // and eliminates 2N sequential DB round-trips (one unset + one set per user).
-            const updates = game.users.contents.map(u => ({
-                _id: u.id,
-                // Spread to a plain object: ObjectField._cast wipes non-plain (class) instances to {}.
-                [`flags.${FLAG_SCOPE}.${FLAG_KEY}`]: { [dateString]: { ...new UserDices(u.name) } }
-            }));
-            await User.implementation.updateDocuments(updates);
+            // One batched call for all users, instead of a round trip per user.
+            await User.implementation.updateDocuments(game.users.map(u => historyReplacement(u, emptyHistory(u))));
             ui.notifications.info("All Daggerheart Stats data has been wiped.");
         }
     }

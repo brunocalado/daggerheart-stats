@@ -143,6 +143,56 @@ export class UserDices {
     }
 }
 
+//////////////////////////////////////    STORED HISTORY    //////////////////////////////////////
+
+/**
+ * Key of today's entry in a stored history.
+ *
+ * @returns {string} The date as DD/MM/YYYY.
+ */
+export function todayKey() {
+    return new Date().toLocaleDateString('en-GB');
+}
+
+/**
+ * A history that holds only an empty entry for today.
+ * Spread to a plain object: ObjectField._cast wipes non-plain (class) instances to {}.
+ *
+ * @param {User} user - The user the history belongs to.
+ * @returns {Object<string, object>} The history, keyed by date.
+ */
+export function emptyHistory(user) {
+    return { [todayKey()]: { ...new UserDices(user.name) } };
+}
+
+/**
+ * Update data that replaces a user's whole history. A plain flag write merges instead,
+ * so dates missing from the new history would survive it.
+ *
+ * @param {User} user - The user to update.
+ * @param {Object<string, object>} history - The new history, keyed by date.
+ * @returns {object} Data for User#update or User.updateDocuments.
+ */
+export function historyReplacement(user, history) {
+    return {
+        _id: user.id,
+        [`flags.${FLAG_SCOPE}.${FLAG_KEY}`]: foundry.data.operators.ForcedReplacement.create(history)
+    };
+}
+
+/**
+ * Whether imported JSON has the shape of a stored history.
+ *
+ * @param {*} data - The parsed JSON.
+ * @returns {boolean}
+ */
+export function isHistory(data) {
+    if (!foundry.utils.isPlainObject(data)) return false;
+    const days = Object.entries(data);
+    return days.length > 0 && days.every(([date, day]) =>
+        /^\d{2}\/\d{2}\/\d{4}$/.test(date) && foundry.utils.isPlainObject(day));
+}
+
 //////////////////////////////////////    UTILITY FUNCTIONS    //////////////////////////////////////
 
 /**

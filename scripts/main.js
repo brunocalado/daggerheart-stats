@@ -1,5 +1,5 @@
 import { MODULE_ID, FLAG_SCOPE, FLAG_KEY, DEFAULT_TAGS, DEFAULT_TAG_ICONS, logDebug } from './constants.js';
-import { UserDices } from './data.js';
+import { UserDices, emptyHistory, todayKey } from './data.js';
 import { ChartWindow } from './windows/chart.js';
 import { manageDiceData } from './windows/manage.js';
 
@@ -83,14 +83,11 @@ Hooks.on("ready", async function () {
     // Batch-initialize flag data for users who have no stats yet.
     // A single updateDocuments call replaces N sequential setFlag writes,
     // avoiding repeated server round-trips on worlds with many users.
-    const currentDate = new Date();
-    const dateString = currentDate.toLocaleDateString('en-GB');
     const usersToInit = game.users.contents.filter(u => !u.getFlag(FLAG_SCOPE, FLAG_KEY));
     if (usersToInit.length > 0) {
         const updates = usersToInit.map(u => ({
             _id: u.id,
-            // Spread to a plain object: ObjectField._cast wipes non-plain (class) instances to {}.
-            [`flags.${FLAG_SCOPE}.${FLAG_KEY}`]: { [dateString]: { ...new UserDices(u.name) } }
+            [`flags.${FLAG_SCOPE}.${FLAG_KEY}`]: emptyHistory(u)
         }));
         await User.implementation.updateDocuments(updates);
     }
@@ -122,8 +119,7 @@ Hooks.on('updateSetting', (setting, changes) => {
         const diff = newFear - currentFearValue;
 
         if (diff !== 0) {
-            let currentDate = new Date();
-            let dateString = currentDate.toLocaleDateString('en-GB');
+            const dateString = todayKey();
             const user = game.user;
 
             // deepClone is required: getFlag returns a live reference into the document source.
@@ -271,8 +267,7 @@ function detectroll(chatMessage) {
     const user = chatMessage.author;
     if (user.id !== game.user.id) return;
 
-    let currentDate = new Date();
-    let dateString = currentDate.toLocaleDateString('en-GB');
+    const dateString = todayKey();
     // deepClone is required: getFlag returns a live reference into the document source.
     // Mutating it in place would make the diff-based update a no-op, so nothing would
     // persist to the database or broadcast to other clients (only local memory changes).

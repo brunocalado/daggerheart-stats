@@ -1,6 +1,8 @@
 # Unreleased
 
 - [Changed] Releases are now published as GitHub releases (`module.zip` + `module.json`) and registered on foundryvtt.com automatically; the manifest URL moved from the `main` branch to the latest GitHub release
+- [Fixed] "Wipe all data" and "Import" kept old dates that should have been removed.
+- [Fixed] "Import" now refuses a file that is not an export of this module.
 
 # 0.2.2
 
