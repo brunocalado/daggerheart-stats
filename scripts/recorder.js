@@ -123,6 +123,7 @@ export function recordMessage(message) {
  * Records a Duality roll that never becomes a chat message of its own. The system rolls the members of a
  * Tag Team Roll and of a Group Roll this way, and only posts the combined result.
  * Hits, Misses, Successes and Failures are left out: the combined roll settles those, once for everybody.
+ * The hidden rolls setting does not apply: there is no message to hide, and the dialog shows the result to everybody.
  *
  * @param {object} config - The roll config the system passes to its postRoll hooks.
  */
