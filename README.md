@@ -22,9 +22,9 @@ Reviewing the session's dice rolls is a great way to wrap up the night. Addition
 
   * **For GMs:** Tracks Total Rolls, Criticals, Fumbles, Fear Earned/Spent, and Hits/Misses.
 
-  * **For Players:** Tracks Hope/Fear rolls, Criticals, Hits/Misses, and Hope Earned/Fear Generated from Action Rolls.
+  * **For Players:** Tracks Hope/Fear rolls, Criticals, Hits/Misses, Successes/Failures, and Hope Earned/Fear Generated from Action Rolls. In a Tag Team Roll or Group Roll, the roll of each participant counts.
 
-* **Data Management:** Powerful tools for the GM to Export (JSON), Import, and Delete user data, including a "Full Wipe" option.
+* **Data Management:** Powerful tools for the GM to Export (JSON), Import, and Delete user data, including a "Wipe All Data" button.
 
 * **Filtering:** Filter statistics by Date Range and Roll Type (Action, Reaction, or All).
 
@@ -38,7 +38,7 @@ Reviewing the session's dice rolls is a great way to wrap up the night. Addition
 DaggerheartStats.Open();
 ```
 
-2. **Recording:** Ensure the "Pause Data Acquisition" setting is OFF (default). The module automatically listens to chat rolls.
+2. **Recording:** Ensure the "Pause the acquisition of data" setting is OFF (default). The module automatically listens to chat rolls. The GM can also pause and resume recording with the "Power" icon inside the main statistics window.
 
 3. **Management:** GMs can access the management panel via the "Gear" icon inside the main statistics window to handle data maintenance.
 
@@ -48,7 +48,7 @@ Learn more at [WIKI](https://github.com/brunocalado/daggerheart-stats/wiki)
 
 ## 🚀 Installation
 
-Install via the Foundry VTT Module browser or use this manifest link:
+It needs Foundry VTT v14 and the Daggerheart system 2.14.1 or later. Install via the Foundry VTT Module browser or use this manifest link:
 
 ```js
 https://github.com/brunocalado/daggerheart-stats/releases/latest/download/module.json
