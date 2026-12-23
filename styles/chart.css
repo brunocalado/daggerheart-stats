@@ -1,3 +1,11 @@
+/*!
+ * Daggerheart: Stats
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 /* --- CHART UI SPECIFIC (.dhs-chart-ui) --- */
 
 .dhs-chart-ui .chartdice { display: flex; flex-direction: column; height: 100%; gap: 15px; padding: 10px; }

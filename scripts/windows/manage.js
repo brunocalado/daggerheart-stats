@@ -1,3 +1,11 @@
+/*!
+ * Daggerheart: Stats
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 import { MODULE_ID, FLAG_SCOPE, FLAG_KEY, DEFAULT_TAGS, DEFAULT_TAG_ICONS, AVAILABLE_ICONS, HandlebarsApplicationMixin, ApplicationV2 } from '../constants.js';
 import { getUsersOptions, emptyHistory, historyReplacement, isHistory } from '../data.js';
 
