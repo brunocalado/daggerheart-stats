@@ -11,8 +11,6 @@ export class UserDices {
      */
     constructor(username) {
         this.username = username;
-        this.totalRolls = 0;
-        this.diceRolls = new Array(12).fill(0);
 
         this.d20Count = 0;
         this.gmCrits = 0;
@@ -48,98 +46,45 @@ export class UserDices {
     }
 
     /**
-     * Increments the count for a specific dice roll (d12).
-     * 
-     * @param {number} diceNumber - The result of the die roll (1-12).
+     * Adds a d20 roll of the GM.
+     *
+     * @param {{total: number, isCritical: boolean, isFumble: boolean}} roll - The result.
+     * @param {"action"|"reaction"} type - The type of roll.
      */
-    incrementDiceRoll(diceNumber) {
-        if (diceNumber >= 1 && diceNumber <= 12) {
-            this.diceRolls[diceNumber - 1]++;
-            this.totalRolls++;
-        }
-    }
-
-    /**
-     * Updates statistics for a D20 roll.
-     * 
-     * @param {number|null} val - The total value of the roll.
-     * @param {boolean} [isCritical=false] - Whether the roll was a critical success.
-     * @param {string} [type="action"] - The type of roll ("action" or "reaction").
-     */
-    incrementD20Count(val, isCritical = false, type = "action") {
+    registerD20Roll({ total, isCritical, isFumble }, type) {
         this.d20Count++;
         if (isCritical) this.gmCrits++;
+        if (isFumble) this.gmFumbles++;
 
-        if (val !== null && val !== undefined && !isNaN(val)) {
-            if (!this.d20Totals[val]) this.d20Totals[val] = 0;
-            this.d20Totals[val]++;
-
-            let targetTotals = (type === "reaction") ? this.d20ReactionTotals : this.d20ActionTotals;
-            if (!targetTotals) {
-                 if (type === "reaction") { this.d20ReactionTotals = {}; targetTotals = this.d20ReactionTotals; }
-                 else { this.d20ActionTotals = {}; targetTotals = this.d20ActionTotals; }
-            }
-            if (!targetTotals[val]) targetTotals[val] = 0;
-            targetTotals[val]++;
+        for (const totals of [this.d20Totals, type === "reaction" ? this.d20ReactionTotals : this.d20ActionTotals]) {
+            totals[total] = (totals[total] ?? 0) + 1;
         }
     }
 
     /**
-     * Updates statistics for a Duality roll (Hope/Fear).
-     * 
-     * @param {string} outcomeLabel - The label of the result ("Hope", "Fear", etc.).
-     * @param {boolean} isCrit - Whether the roll was a critical success.
-     * @param {number} totalVal - The total value of the roll.
-     * @param {string} type - The type of roll ("action", "reaction", etc.).
+     * Adds a Duality roll of a player.
+     *
+     * @param {{duality: "hope"|"fear", isCritical: boolean, total: number}} roll - The result. A critical has duality "hope".
+     * @param {"action"|"reaction"} type - The type of roll.
      */
-    registerDualityRoll(outcomeLabel, isCrit, totalVal, type) {
-        const label = outcomeLabel ? outcomeLabel.toLowerCase() : "";
-        const isHope = label === "hope";
-        const isFear = label === "fear";
+    registerDualityRoll({ duality, isCritical, total }, type) {
+        const isReaction = type === "reaction";
 
-        if (!isHope && !isFear && !isCrit) return;
-
-        this.duality.count++;
-        this.duality.totalSum += totalVal;
-
-        if (!this.dualityTotals[totalVal]) this.dualityTotals[totalVal] = 0;
-        this.dualityTotals[totalVal]++;
-
-        if (isCrit) {
-            this.duality.crit++;
-            this.duality.hope++;
+        for (const stats of [this.duality, isReaction ? this.reactionStats : this.actionStats]) {
+            stats.count++;
+            stats[duality]++;
+            if (isCritical) stats.crit++;
         }
-        else if (isHope) this.duality.hope++;
-        else if (isFear) this.duality.fear++;
+        this.duality.totalSum += total;
 
-        let targetStats = (type === "reaction") ? this.reactionStats : this.actionStats;
-        let targetTotals = (type === "reaction") ? this.reactionTotals : this.actionTotals;
-
-        if (!targetTotals) {
-             if (type === "reaction") { this.reactionTotals = {}; targetTotals = this.reactionTotals; }
-             else { this.actionTotals = {}; targetTotals = this.actionTotals; }
+        for (const totals of [this.dualityTotals, isReaction ? this.reactionTotals : this.actionTotals]) {
+            totals[total] = (totals[total] ?? 0) + 1;
         }
 
-        if (!targetTotals[totalVal]) targetTotals[totalVal] = 0;
-        targetTotals[totalVal]++;
-
-        targetStats.count++;
-
-        if (isCrit) {
-            targetStats.crit++;
-            targetStats.hope++;
-        }
-        else if (isHope) targetStats.hope++;
-        else if (isFear) targetStats.fear++;
-
-        // Track Hope Earned / Fear Generated for Action Rolls Only
-        if (type === "action") {
-            if (isHope || isCrit) {
-                this.playerHopeEarned++;
-            } else if (isFear) {
-                this.playerFearGenerated++;
-            }
-        }
+        // Hope Earned and Fear Generated count action rolls only.
+        if (isReaction) return;
+        if (duality === "hope") this.playerHopeEarned++;
+        else this.playerFearGenerated++;
     }
 }
 
