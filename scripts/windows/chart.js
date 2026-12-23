@@ -4,6 +4,13 @@ import { SummaryWindow } from './summary.js';
 import { TrendsWindow } from './trends.js';
 import { manageDiceData } from './manage.js';
 
+// Element ids of the counters in each stats box. Each one is also its key in the result of updatedata.
+const GM_STATS = ['gmD20Count', 'gmCrits', 'gmFearGain', 'gmFearSpend', 'gmFumbles', 'gmHits', 'gmMisses'];
+const PLAYER_STATS = [
+    'dualityHope', 'dualityCrit', 'dualityFear', 'playerHits', 'playerMisses',
+    'playerSuccesses', 'playerFailures', 'playerHopeEarned', 'playerFearGenerated'
+];
+
 //////////////////////////////////////    CHART WINDOW CLASS    //////////////////////////////////////
 
 export class ChartWindow extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -179,8 +186,6 @@ export class ChartWindow extends HandlebarsApplicationMixin(ApplicationV2) {
             return;
         }
 
-        let uscolor = game.users.find(f => f.name === userVal)?.color || "#000000";
-
         let p = updatedata(fromVal, toVal, userVal, typeVal);
 
         const selectedUserObj = game.users.find(u => u.name === userVal);
@@ -188,9 +193,6 @@ export class ChartWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const barsContainer = html.querySelector('#allthebars');
         if (barsContainer) barsContainer.innerHTML = p['appcontent'];
-
-        html.querySelectorAll('.bar').forEach(el => el.style.backgroundColor = uscolor);
-        html.querySelectorAll('.bar').forEach(el => el.style.setProperty('--user-color', uscolor));
 
         const gmStats = html.querySelector('#gm-stats-container');
         const dualityStats = html.querySelector('#duality-stats-container');
@@ -203,61 +205,22 @@ export class ChartWindow extends HandlebarsApplicationMixin(ApplicationV2) {
             if(dualityStats) dualityStats.style.display = 'none';
             if(gmStats) gmStats.classList.remove('hidden');
             if(dualityStats) dualityStats.classList.add('hidden');
-
-            const d20CountEl = html.querySelector('#gmD20Count');
-            if(d20CountEl) d20CountEl.innerHTML = p['gmD20Count'];
-            const gmCritEl = html.querySelector('#gmCrits');
-            if(gmCritEl) gmCritEl.innerHTML = p['gmCrits'];
-
-            const fearGainEl = html.querySelector('#gmFearGain');
-            if(fearGainEl) fearGainEl.innerHTML = p['gmFearGain'];
-
-            const fearSpendEl = html.querySelector('#gmFearSpend');
-            if(fearSpendEl) fearSpendEl.innerHTML = p['gmFearSpend'];
-
-            const fumbleEl = html.querySelector('#gmFumbles');
-            if(fumbleEl) fumbleEl.innerHTML = p['gmFumbles'];
-
-            const hitsEl = html.querySelector('#gmHits');
-            if(hitsEl) hitsEl.innerHTML = p['gmHits'];
-            const missEl = html.querySelector('#gmMisses');
-            if(missEl) missEl.innerHTML = p['gmMisses'];
-
         } else {
             if(gmStats) gmStats.style.display = 'none';
             if(dualityStats) dualityStats.style.display = 'block';
             if(gmStats) gmStats.classList.add('hidden');
             if(dualityStats) dualityStats.classList.remove('hidden');
+        }
 
-            const dHope = html.querySelector('#dualityHope');
-            if(dHope) dHope.innerHTML = p['dualityHope'];
-            const dCrit = html.querySelector('#dualityCrit');
-            if(dCrit) dCrit.innerHTML = p['dualityCrit'];
-
-            const dFear = html.querySelector('#dualityFear');
-            if(dFear) dFear.innerHTML = p['dualityFear'];
-
-            const pHits = html.querySelector('#playerHits');
-            if(pHits) pHits.innerHTML = p['playerHits'];
-            const pMiss = html.querySelector('#playerMisses');
-            if(pMiss) pMiss.innerHTML = p['playerMisses'];
-
-            const pSucc = html.querySelector('#playerSuccesses');
-            if(pSucc) pSucc.innerHTML = p['playerSuccesses'];
-            const pFail = html.querySelector('#playerFailures');
-            if(pFail) pFail.innerHTML = p['playerFailures'];
-
-            const pHopeEarned = html.querySelector('#playerHopeEarned');
-            if(pHopeEarned) pHopeEarned.innerHTML = p['playerHopeEarned'];
-            const pFearGen = html.querySelector('#playerFearGenerated');
-            if(pFearGen) pFearGen.innerHTML = p['playerFearGenerated'];
+        for (const id of isSelectedUserGM ? GM_STATS : PLAYER_STATS) {
+            const element = html.querySelector(`#${id}`);
+            if (element) element.textContent = p[id];
         }
     }
 
     static async _onToggleSave(event, target) {
         let paus = game.settings.get(MODULE_ID, 'pausedataacq');
         await game.settings.set(MODULE_ID, 'pausedataacq', !paus);
-        this.render();
 
         let savingRollData = !paus ? 'OFF' : 'ON';
         ChatMessage.create({

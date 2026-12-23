@@ -18,29 +18,6 @@
     --dhs-bg-dark: #0c0c0c;
 }
 
-/* --- GLOBAL MODULE WINDOW STYLING --- */
-.window-app.dhs-app-window .window-header {
-    background: var(--dh-color-text) !important;
-    color: var(--dh-color-gold) !important;
-    font-family: var(--dh-font-header);
-    border-bottom: 2px solid var(--dh-color-gold);
-}
-
-.window-app.dhs-app-window .window-title {
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--dh-color-gold);
-}
-
-.window-app.dhs-app-window .window-content {
-    background: var(--dh-color-bg) !important;
-    color: var(--dh-color-text);
-    font-family: var(--dh-font-body);
-    padding: 0;
-    border-radius: 0 0 4px 4px;
-}
-
 /* --- SHARED COMPONENTS --- */
 .dhs-app-window .action-btn {
     min-width: 32px;

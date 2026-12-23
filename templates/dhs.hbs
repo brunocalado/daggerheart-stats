@@ -107,37 +107,37 @@
                 <!-- Column 1: Total D20 Rolls -->
                 <div class="dh-stat-col">
                     <span class="stat-line" title="Total amount of d20 rolls made.">
-                        Total D20 Rolls: <span class="stat-value" id="gmD20Count">{{{gmD20Count}}}</span>
+                        Total D20 Rolls: <span class="stat-value" id="gmD20Count">{{gmD20Count}}</span>
                     </span>
                 </div>
 
                 <!-- Column 2: Criticals & Fumbles -->
                 <div class="dh-stat-col">
                     <span class="stat-line" title="Number of Critical Successes">
-                        Critical Hits: <span class="stat-value" id="gmCrits" style="color: #388E3C;">{{{gmCrits}}}</span>
+                        Critical Hits: <span class="stat-value" id="gmCrits" style="color: #388E3C;">{{gmCrits}}</span>
                     </span>
                     <span class="stat-line" title="Fumbles (Natural 1)">
-                        Fumbles: <span class="stat-value" id="gmFumbles" style="color: #D32F2F;">{{{gmFumbles}}}</span>
+                        Fumbles: <span class="stat-value" id="gmFumbles" style="color: #D32F2F;">{{gmFumbles}}</span>
                     </span>
                 </div>
                 
                 <!-- Column 3: Hits / Misses -->
                 <div class="dh-stat-col">
                     <div class="stat-line" title="Counted only if an action roll was made with a marked target.">
-                        Hits: <span class="stat-value" id="gmHits" style="color: #388E3C;">{{{gmHits}}}</span>
+                        Hits: <span class="stat-value" id="gmHits" style="color: #388E3C;">{{gmHits}}</span>
                     </div>
                     <div class="stat-line" title="Counted only if an action roll was made with a marked target.">
-                        Misses: <span class="stat-value" id="gmMisses" style="color: #D32F2F;">{{{gmMisses}}}</span>
+                        Misses: <span class="stat-value" id="gmMisses" style="color: #D32F2F;">{{gmMisses}}</span>
                     </div>
                 </div>
                 
                 <!-- Column 4: Fear Earned / Spent -->
                 <div class="dh-stat-col">
                     <div class="stat-line">
-                        Fear Earned: <span class="stat-value" id="gmFearGain" style="color: var(--dh-color-fear);">{{{gmFearGain}}}</span>
+                        Fear Earned: <span class="stat-value" id="gmFearGain" style="color: var(--dh-color-fear);">{{gmFearGain}}</span>
                     </div>
                     <div class="stat-line">
-                        Fear Spent: <span class="stat-value" id="gmFearSpend" style="color: var(--dh-color-gold);">{{{gmFearSpend}}}</span>
+                        Fear Spent: <span class="stat-value" id="gmFearSpend" style="color: var(--dh-color-gold);">{{gmFearSpend}}</span>
                     </div>
                 </div>
             </div>
@@ -150,47 +150,47 @@
                 <!-- Column 1: Hope & Fear Rolls -->
                 <div class="dh-stat-col">
                     <span class="stat-line">
-                        Rolls with Hope: <span class="stat-value" id="dualityHope" style="color: var(--dh-color-hope);">{{{dualityHope}}}</span>
+                        Rolls with Hope: <span class="stat-value" id="dualityHope" style="color: var(--dh-color-hope);">{{dualityHope}}</span>
                     </span>
                     <span class="stat-line" style="margin-top: 5px;">
-                        Rolls with Fear: <span class="stat-value" id="dualityFear" style="color: var(--dh-color-fear);">{{{dualityFear}}}</span>
+                        Rolls with Fear: <span class="stat-value" id="dualityFear" style="color: var(--dh-color-fear);">{{dualityFear}}</span>
                     </span>
                 </div>
 
                 <!-- Column 2: Criticals (Isolated) -->
                 <div class="dh-stat-col">
                     <span class="stat-line" title="Number of Critical Successes">
-                        Critical Hits: <span class="stat-value" id="dualityCrit" style="color: #4CAF50;">{{{dualityCrit}}}</span>
+                        Critical Hits: <span class="stat-value" id="dualityCrit" style="color: #4CAF50;">{{dualityCrit}}</span>
                     </span>
                 </div>
 
                 <!-- Column 3: Hits & Miss -->
                 <div class="dh-stat-col">
                     <div class="stat-line" title="Counted only if an action roll was made with a marked target.">
-                        Hits: <span class="stat-value" id="playerHits" style="color: #388E3C;">{{{playerHits}}}</span>
+                        Hits: <span class="stat-value" id="playerHits" style="color: #388E3C;">{{playerHits}}</span>
                     </div>
                     <div class="stat-line" title="Counted only if an action roll was made with a marked target.">
-                        Misses: <span class="stat-value" id="playerMisses" style="color: #D32F2F;">{{{playerMisses}}}</span>
+                        Misses: <span class="stat-value" id="playerMisses" style="color: #D32F2F;">{{playerMisses}}</span>
                     </div>
                 </div>
 
                 <!-- Column 4: Successes & Failures -->
                 <div class="dh-stat-col">
                     <div class="stat-line" title="Rolls made against a difficulty threshold that succeeded.">
-                        Successes: <span class="stat-value" id="playerSuccesses" style="color: #388E3C;">{{{playerSuccesses}}}</span>
+                        Successes: <span class="stat-value" id="playerSuccesses" style="color: #388E3C;">{{playerSuccesses}}</span>
                     </div>
                     <div class="stat-line" title="Rolls made against a difficulty threshold that failed.">
-                        Failures: <span class="stat-value" id="playerFailures" style="color: #D32F2F;">{{{playerFailures}}}</span>
+                        Failures: <span class="stat-value" id="playerFailures" style="color: #D32F2F;">{{playerFailures}}</span>
                     </div>
                 </div>
 
                 <!-- Column 5: Hope Earned & Fear Generated -->
                 <div class="dh-stat-col">
                     <div class="stat-line" title="Count of Action Rolls that resulted in Hope or Critical">
-                        Hope Earned: <span class="stat-value" id="playerHopeEarned" style="color: var(--dh-color-hope);">{{{playerHopeEarned}}}</span>
+                        Hope Earned: <span class="stat-value" id="playerHopeEarned" style="color: var(--dh-color-hope);">{{playerHopeEarned}}</span>
                     </div>
                     <div class="stat-line" title="Count of Action Rolls that resulted in Fear">
-                        Fear Generated: <span class="stat-value" id="playerFearGenerated" style="color: var(--dh-color-fear);">{{{playerFearGenerated}}}</span>
+                        Fear Generated: <span class="stat-value" id="playerFearGenerated" style="color: var(--dh-color-fear);">{{playerFearGenerated}}</span>
                     </div>
                 </div>
             </div>

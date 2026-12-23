@@ -9,6 +9,9 @@
 - [Fixed] Fear changed while recording was paused was counted after resuming.
 - [Fixed] Tag Team Rolls and Group Rolls now count the roll of each participant instead of missing them.
 - [Fixed] The combined result of a Group Roll was counted as a roll of whoever finished it.
+- [Fixed] The Manage window opened empty the first time.
+- [Fixed] The statistics window did not update when recording was paused or resumed.
+- [Fixed] User names and stored values are now shown as text, never as HTML.
 
 # 0.2.2
 

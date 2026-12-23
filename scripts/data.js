@@ -143,25 +143,21 @@ export function isHistory(data) {
 /**
  * Generates HTML options for the user selection dropdown.
  * Filters out hidden users based on settings.
- * 
+ *
+ * @param {string|null} [selected] - Name of the user to preselect.
  * @returns {string} HTML string of <option> elements.
  */
-export function getUsersOptions() {
-    let usnames = [];
+export function getUsersOptions(selected = null) {
+    const hiddenUsers = game.settings.get(MODULE_ID, 'hiddenUsers');
+    const showGMs = game.user.isGM || game.settings.get(MODULE_ID, 'allowviewgmstats');
 
-    const hiddenUsers = game.settings.get(MODULE_ID, 'hiddenUsers') || [];
-
-    if (!game.settings.get(MODULE_ID, 'allowviewgmstats') && !game.user.isGM) {
-        usnames = game.users.contents.filter(u => !u.isGM && !hiddenUsers.includes(u.name)).map(u => u.name);
-    } else {
-        usnames = game.users.contents.filter(u => !hiddenUsers.includes(u.name)).map(obj => obj.name);
-    }
-
-    let whichuser = '';
-    for (let name of usnames) {
-        whichuser += `<option value="${name}">${name}</option>`;
-    }
-    return whichuser;
+    return game.users.contents
+        .filter(u => (showGMs || !u.isGM) && !hiddenUsers.includes(u.name))
+        .map(u => {
+            const name = foundry.utils.escapeHTML(u.name);
+            return `<option value="${name}"${u.name === selected ? ' selected' : ''}>${name}</option>`;
+        })
+        .join('');
 }
 
 /**
@@ -177,7 +173,7 @@ export function updatedata(datefrom, dateto, theuser, filterType = 'all') {
     let theuserObj = game.users.find(f => f.name === theuser);
     let theusercolor = theuserObj ? theuserObj.color : "#000000";
     let isSelectedGM = theuserObj ? theuserObj.isGM : false;
-    let userflag = theuserObj.getFlag(FLAG_SCOPE, FLAG_KEY);
+    let userflag = theuserObj?.getFlag(FLAG_SCOPE, FLAG_KEY);
     let result = sumInRange(userflag, datefrom, dateto, filterType);
 
     let appcontent = "";
@@ -204,7 +200,8 @@ export function updatedata(datefrom, dateto, theuser, filterType = 'all') {
     for (let val of keys) { if (chartData[val] > displayMax) displayMax = chartData[val]; }
 
     for(let i = minVal; i <= maxVal; i++) {
-        let count = chartData[i] || 0;
+        // Stored values can be edited by the user they belong to, so only a number reaches the HTML.
+        let count = Number(chartData[i]) || 0;
         let percentage = displayMax !== 0 ? Math.round((100 * count) / displayMax) : 0;
         let totalGraphRolls = Object.values(chartData).reduce((a, b) => a + b, 0);
         let realPerc = totalGraphRolls !== 0 ? Math.round((10000 * count) / totalGraphRolls) / 100 : 0;
@@ -213,7 +210,6 @@ export function updatedata(datefrom, dateto, theuser, filterType = 'all') {
         <div class="bar-group">
             <div class="bar-container">
                 <div data-hover-text="${count} (${realPerc}%)" class="bar" style="height: ${percentage}%; background-color: ${theusercolor};"></div>
-                <div data-hover-text="${count} (${realPerc}%)" class="bar" style="--bar-height: ${percentage}%; --user-color: ${theusercolor};"></div>
             </div>
             <div class="dicenlabel">
                 <div class="bar-label">${i}</div>
@@ -382,6 +378,9 @@ export function populatedates(user) {
     });
 
     let opts = '';
-    for (let d of alldates) opts += `<option value="${d}">${d}</option>`;
+    for (let d of alldates) {
+        const date = foundry.utils.escapeHTML(d);
+        opts += `<option value="${date}">${date}</option>`;
+    }
     return { messagealldatesfrom: opts, messagealldatesto: opts };
 }

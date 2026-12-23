@@ -21,7 +21,7 @@ window.DaggerheartStats = {
 Hooks.once('init', function () {
     game.settings.register(MODULE_ID, 'allowhiddenrolls', { name: 'Allow to Save Hidden Rolls', hint: 'If enabled, Blind and Whisper rolls will be included in the statistics.', scope: 'world', config: true, type: Boolean, default: true });
     game.settings.register(MODULE_ID, 'allowviewgmstats', { name: 'Players can see GM Stats', hint: 'If enabled, players can select the GM in the User dropdown and view their statistics.', scope: 'world', config: true, type: Boolean, default: true });
-    game.settings.register(MODULE_ID, 'pausedataacq', { name: 'Pause the acquisition of data', hint: 'Stop recording new rolls temporarily.', scope: 'world', config: true, type: Boolean, default: false });
+    game.settings.register(MODULE_ID, 'pausedataacq', { name: 'Pause the acquisition of data', hint: 'Stop recording new rolls temporarily.', scope: 'world', config: true, type: Boolean, default: false, onChange: () => foundry.applications.instances.get('dhs-winapp')?.render() });
     game.settings.register(MODULE_ID, 'debugmode', { name: 'Enable Debug Mode', hint: 'Prints roll detection info to console (F12) for troubleshooting.', scope: 'world', config: true, type: Boolean, default: false });
 
     // Register Tags Settings
@@ -65,23 +65,23 @@ Hooks.once('init', function () {
         scope: 'client',
         config: false,
         type: String,
-        default: 'manage-data'
+        default: 'user-management'
     });
 });
 
 /**
- * Sets up initial data structures for users and checks for system compatibility.
+ * Sets up initial data structures for users.
  * Hook: ready
  */
 Hooks.on("ready", async function () {
-    if (game.system.id !== 'daggerheart') return;
-
     trackFear();
 
     // Batch-initialize flag data for users who have no stats yet.
     // A single updateDocuments call replaces N sequential setFlag writes,
     // avoiding repeated server round-trips on worlds with many users.
-    const usersToInit = game.users.contents.filter(u => !u.getFlag(FLAG_SCOPE, FLAG_KEY));
+    // Players may only write to their own user: one foreign user in the batch would reject all of it.
+    const users = game.user.isActiveGM ? game.users.contents : [game.user];
+    const usersToInit = users.filter(u => !u.getFlag(FLAG_SCOPE, FLAG_KEY));
     if (usersToInit.length > 0) {
         const updates = usersToInit.map(u => ({
             _id: u.id,
@@ -97,22 +97,12 @@ Hooks.on("ready", async function () {
 Hooks.on('createSetting', (setting) => { recordFearChange(setting); });
 Hooks.on('updateSetting', (setting) => { recordFearChange(setting); });
 
-Hooks.on('updateSetting', (setting) => {
-    if (setting.key !== `${MODULE_ID}.pausedataacq`) return;
-    Object.values(ui.windows).forEach(app => {
-        if (app.id === "dhs-winapp") app.render();
-    });
-});
-
 /**
  * Adds the Statistics button to the Scene Controls (left sidebar).
  * Hook: getSceneControlButtons
  */
 Hooks.on('getSceneControlButtons', function (controls) {
-    if (game.system.id !== 'daggerheart') return;
-    let bar = controls.tokens ?? controls.find(c => c.name === 'token');
-    if (!bar) return;
-    const btnData = {
+    controls.tokens.tools.dices = {
         name: "dices",
         title: 'Daggerheart Statistics',
         icon: 'fas fa-chart-bar',
@@ -122,7 +112,6 @@ Hooks.on('getSceneControlButtons', function (controls) {
         },
         button: true
     };
-    if(Array.isArray(bar.tools)) bar.tools.push(btnData); else bar.tools.dices = btnData;
 });
 
 /**
@@ -130,8 +119,6 @@ Hooks.on('getSceneControlButtons', function (controls) {
  * Hook: renderDaggerheartMenu
  */
 Hooks.on("renderDaggerheartMenu", (app, element, data) => {
-    const html = element instanceof jQuery ? element[0] : element;
-
     const myButton = document.createElement("button");
     myButton.type = "button";
     myButton.innerHTML = `<i class="fas fa-chart-bar"></i> Stats`;
@@ -146,7 +133,7 @@ Hooks.on("renderDaggerheartMenu", (app, element, data) => {
         }
     };
 
-    const fieldset = html.querySelector("fieldset");
+    const fieldset = element.querySelector("fieldset");
     if (fieldset) {
         const newFieldset = document.createElement("fieldset");
         const legend = document.createElement("legend");
@@ -155,7 +142,7 @@ Hooks.on("renderDaggerheartMenu", (app, element, data) => {
         newFieldset.appendChild(myButton);
         fieldset.after(newFieldset);
     } else {
-        html.appendChild(myButton);
+        element.appendChild(myButton);
     }
 });
 

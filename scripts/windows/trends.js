@@ -1,4 +1,5 @@
 import { MODULE_ID, FLAG_SCOPE, FLAG_KEY, HandlebarsApplicationMixin, ApplicationV2 } from '../constants.js';
+import { getUsersOptions } from '../data.js';
 
 //////////////////////////////////////    TRENDS WINDOW CLASS    //////////////////////////////////////
 
@@ -55,23 +56,10 @@ export class TrendsWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
 
-        // Collect all unique dates across all visible users and build user options
-        const hiddenUsers = game.settings.get(MODULE_ID, 'hiddenUsers') || [];
+        const hiddenUsers = game.settings.get(MODULE_ID, 'hiddenUsers');
         const allDatesSet = new Set();
 
-        // Build user options (same logic as getUsersOptions)
-        let userNames = [];
-        if (!game.settings.get(MODULE_ID, 'allowviewgmstats') && !game.user.isGM) {
-            userNames = game.users.contents.filter(u => !u.isGM && !hiddenUsers.includes(u.name)).map(u => u.name);
-        } else {
-            userNames = game.users.contents.filter(u => !hiddenUsers.includes(u.name)).map(u => u.name);
-        }
-
-        let userOpts = '';
-        for (const name of userNames) {
-            userOpts += `<option value="${name}"${name === this.selectedUser ? ' selected' : ''}>${name}</option>`;
-        }
-        context.userOptions = userOpts;
+        context.userOptions = getUsersOptions(this.selectedUser);
 
         // Collect dates from all visible users
         for (let user of game.users) {
@@ -93,8 +81,9 @@ export class TrendsWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         let optsFrom = '';
         let optsTo = '';
         for (const d of allDates) {
-            optsFrom += `<option value="${d}"${d === this.dateFrom ? ' selected' : ''}>${d}</option>`;
-            optsTo += `<option value="${d}"${d === this.dateTo ? ' selected' : ''}>${d}</option>`;
+            const date = foundry.utils.escapeHTML(d);
+            optsFrom += `<option value="${date}"${d === this.dateFrom ? ' selected' : ''}>${date}</option>`;
+            optsTo += `<option value="${date}"${d === this.dateTo ? ' selected' : ''}>${date}</option>`;
         }
         context.dateOptionsFrom = optsFrom;
         context.dateOptionsTo = optsTo;

@@ -73,14 +73,23 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
         };
     }
 
+    async _onFirstRender(context, options) {
+        await super._onFirstRender(context, options);
+        // Close icon pickers when clicking outside. The root element survives re-renders, so this is added once.
+        this.element.addEventListener('click', () => {
+            this.element.querySelectorAll('.icon-picker-container.active').forEach(c => c.classList.remove('active'));
+        });
+    }
+
     _onRender(context, options) {
         const select = this.element.querySelector('#select-usertomanage');
         if(select) { this.updateDateList(select.value); select.addEventListener('change', (e) => this.updateDateList(e.target.value)); }
 
         // Restore Last Active Tab
-        const lastTab = game.settings.get(MODULE_ID, 'lastManageTab') || 'user-management';
         const tabButtons = this.element.querySelectorAll('.dhs-tab-btn');
         const tabPanels = this.element.querySelectorAll('.tab-content');
+        const storedTab = game.settings.get(MODULE_ID, 'lastManageTab');
+        const lastTab = [...tabButtons].some(b => b.dataset.tab === storedTab) ? storedTab : 'user-management';
 
         tabButtons.forEach(btn => {
             btn.classList.toggle('active', btn.dataset.tab === lastTab);
@@ -139,11 +148,6 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
                 container.classList.remove('active');
             });
         });
-
-        // Close icon pickers when clicking outside
-        this.element.addEventListener('click', () => {
-            this.element.querySelectorAll('.icon-picker-container.active').forEach(c => c.classList.remove('active'));
-        });
     }
 
     updateDateList(userName) {
@@ -170,7 +174,9 @@ export class manageDiceData extends HandlebarsApplicationMixin(ApplicationV2) {
             tag.dataset.action = 'deleteDate';
             tag.dataset.date = d;
             tag.dataset.user = userName;
-            tag.innerHTML = `<i class="fas fa-trash"></i> ${d}`;
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-trash';
+            tag.append(icon, ` ${d}`);
             container.appendChild(tag);
         }
         dateList.appendChild(container);
