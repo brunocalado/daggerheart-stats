@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Changed] Releases are now published as GitHub releases (`module.zip` + `module.json`) and registered on foundryvtt.com automatically; the manifest URL moved from the `main` branch to the latest GitHub release
+
 # 0.2.2
 
 - [Removed] `avatar.webp` (AI-generated image, unused in `module.json`).

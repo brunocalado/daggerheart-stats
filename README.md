@@ -51,7 +51,7 @@ Learn more at [WIKI](https://github.com/brunocalado/daggerheart-stats/wiki)
 Install via the Foundry VTT Module browser or use this manifest link:
 
 ```js
-https://raw.githubusercontent.com/brunocalado/daggerheart-stats/refs/heads/main/module.json
+https://github.com/brunocalado/daggerheart-stats/releases/latest/download/module.json
 ```
 
 ## ⚖️ Credits
